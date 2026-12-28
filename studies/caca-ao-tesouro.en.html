@@ -53,10 +53,10 @@
       <p class="rotulo">Discrete geometry and lesson design, in Godot</p>
       <h1>Gold Hunt</h1>
       <p class="lede">The player digs a square; the game answers how far the treasure is. Two or three answers are enough to corner it — provided you know which figure each answer draws on the board.</p>
-      <p>This case study follows a game that started as a three-line rule and turned into a lesson on <strong>trilateration</strong> — locating a point from its distances to known references, the way GPS does. The interesting part was never the code: it was finding out that the first rule chosen got in the way of deduction, that two measurements almost never close the case, and that the game was doing the reasoning that should have been the student's.</p>
+      <p>The game is a lesson on <strong>trilateration</strong> — locating a point from its distances to known references, the way GPS does. This page sets out the geometry behind the clues, which is more interesting than it looks, and a plan for running the lesson: what to ask the class at each stage, which question to put before the next clue is revealed, and where the reasoning usually trips.</p>
       <nav class="indice-rapido" aria-label="Parts of this case study">
         <a href="#geometria">Part I · The geometry of a clue</a>
-        <a href="#aula">Part II · The game as a lesson</a>
+        <a href="#aula">Part II · Running the lesson</a>
       </nav>
     </div>
 
@@ -89,10 +89,11 @@
         <li><a href="#tres">4. Why three</a></li>
       </ol>
       <ol>
-        <li><a href="#aula"><b>Part II · The game as a lesson</b></a></li>
-        <li><a href="#quem-deduz">5. The student does the deducing</a></li>
-        <li><a href="#tutorial">6. A tutorial found by exhaustive search</a></li>
-        <li><a href="#legibilidade">7. Reading a large board</a></li>
+        <li><a href="#aula"><b>Part II · Running the lesson</b></a></li>
+        <li><a href="#quem-deduz">5. What the game does, what the student does</a></li>
+        <li><a href="#tutorial">6. The tutorial, in 11 steps</a></li>
+        <li><a href="#roteiro">7. A plan for the classroom</a></li>
+        <li><a href="#legibilidade">8. Reading a large board</a></li>
       </ol>
     </details>
   </nav>
@@ -102,7 +103,7 @@
     <div class="parte" id="geometria">
       <p class="rotulo">Part I</p>
       <h2>The geometry of a clue</h2>
-      <p>What each answer tells you about where the treasure can be. Every figure in this part was measured with the game's own code, by exhaustive sweep of the board.</p>
+      <p>What each answer from the game says about where the treasure can be — and why that answer is drawable. The figures in this part come from exhaustive sweeps of the board, run with the game's own code.</p>
     </div>
 
     <section id="regra">
@@ -110,15 +111,15 @@
       <p>The board is a grid. The treasure sits on one square. When the player digs at <var>(x, y)</var>, the game has to turn two differences — in columns and in rows — into a single number. There are two obvious choices:</p>
       <figure class="codigo"><figcaption><span>the two rules</span></figcaption><pre><code class="py">smaller = min(abs(dx), abs(dy))   # minimum distance
 larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre></figure>
-      <p>The first version used the smaller one. It sounds harmless, and it is what the phrase "the shortest distance to the treasure" suggests. In practice it gets in the way: a clue of <strong>1</strong> can mean "one column across" or "one column across and four rows up". The small number feels close when it isn't, and the figure it draws on the board is four strips running off to the edges.</p>
-      <p>The larger distance has no such problem: it bounds <em>both</em> differences at once. A clue of 4 says neither exceeds 4, and at least one is exactly 4.</p>
+      <p>The smaller one is what the phrase "the shortest distance to the treasure" suggests, and it is the one that misleads. Under it, a clue of <strong>1</strong> can mean "one column across" or "one column across and four rows up": the small number feels close when it isn't. The figure that clue draws on the board is four strips running off to the edges, and open strips are hard to intersect in your head.</p>
+      <p>The larger one bounds <em>both</em> differences at once. A clue of 4 says neither exceeds 4 and that at least one is exactly 4 — which, as the next section shows, closes a figure. That is why the game opens on the larger distance and leaves the smaller one in the picker as a counterexample.</p>
       <div class="dica">
-        <p><strong>What the measurement showed.</strong> Over 300 games on a 10 × 10 board, the average number of squares still possible after each clue was:</p>
+        <p><strong>What the measurement shows.</strong> Over 300 games on a 10 × 10 board, the average number of squares still possible after each clue was:</p>
         <ul>
           <li>larger distance: 14.2 → 4.4 → 2.4 → 1.8 → 1.5</li>
           <li>smaller distance: 19.9 → 5.8 → 2.4 → 1.6 → 1.3</li>
         </ul>
-        <p>So the two rules <em>prune</em> the board about equally, and the smaller one even closes slightly faster at the end. The advantage of the larger one is not that it eliminates more — it is the <strong>shape</strong> of what remains, which is what a student can draw and intersect in their head. The game keeps both rules selectable, with the smaller one serving as the counterexample.</p>
+        <p>So the two rules <em>prune</em> the board about equally, and the smaller one even closes slightly faster at the end. The advantage of the larger one is not that it eliminates more — it is the <strong>shape</strong> of what remains, which is what a student can draw and intersect in their head. Worth saying to the class: the choice is not about efficiency, it is about what can be seen.</p>
       </div>
     </section>
 
@@ -134,7 +135,7 @@ larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre><
    6  . . . . . . . .
    7  . . . . . . . .
    8  . . . . . . . .</code></pre></figure>
-      <p>Under the smaller distance the same set becomes four lines crossing the whole board — just as informative, but it closes into nothing you can hold in your head. That difference decided the default rule.</p>
+      <p>Under the smaller distance the same set becomes four lines crossing the whole board — just as informative, but it closes into nothing you can hold in your head. That difference, and not the count of squares eliminated, is what separates the two rules.</p>
     </section>
 
     <section id="faixas">
@@ -154,9 +155,9 @@ larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre><
    A, B = squares dug        a, b = each one's square locus
    # = compatible with BOTH clues (8 squares)</code></pre></figure>
       <div class="dica">
-        <p><strong>How common is that?</strong> I swept all <strong>124,992</strong> combinations of (first dig, second dig, treasure position) on an 8 × 8 board. In <strong>59.5%</strong> of them the intersection of the two clues contains a run of three or more aligned squares. The most frequent single size is two squares, at 22.6% — but bands are the majority behaviour, not bad luck.</p>
+        <p><strong>How common is that?</strong> A sweep of all <strong>124,992</strong> combinations of (first dig, second dig, treasure position) on an 8 × 8 board answers it: in <strong>59.5%</strong> of them the intersection of the two clues contains a run of three or more aligned squares. The most frequent single size is two squares, at 22.6% — but bands are the majority behaviour, not bad luck.</p>
       </div>
-      <p>That has a direct consequence for lesson design: an example where two clues close down to two squares is a <em>chosen</em> example. Teaching with it leaves the student believing that two measurements suffice.</p>
+      <p>Hence a practical recommendation for whoever teaches it: an example where two clues close down to two squares is a <em>chosen</em> example. Teaching with it leaves the class believing that two measurements suffice — and that belief is false in most cases.</p>
     </section>
 
     <section id="tres">
@@ -171,29 +172,29 @@ larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre><
     <!-- ============================== PART II ============================== -->
     <div class="parte" id="aula">
       <p class="rotulo">Part II</p>
-      <h2>The game as a lesson</h2>
-      <p>Three design decisions that changed what the game teaches, and why each was made.</p>
+      <h2>Running the lesson</h2>
+      <p>What the game hands over ready-made, what is left to the student, and a classroom sequence that takes a class from the first clue to the name of the technique.</p>
     </div>
 
     <section id="quem-deduz">
-      <h2 class="titulo"><span class="num">5</span>The student does the deducing</h2>
-      <p>The first version of the tools had a button that <em>lit up</em> the squares compatible with the clues by itself. It looked good, and it was the central mistake: the game was doing the part that <em>is</em> the lesson. The student became a spectator to a deduction they never made.</p>
-      <p>The current version inverts that. There are three tools:</p>
+      <h2 class="titulo"><span class="num">5</span>What the game does, what the student does</h2>
+      <p>The game can work out on its own which squares are left. Showing that straight away would do the part that <em>is</em> the lesson, and the student would become a spectator of a deduction they never made. The division of labour is deliberate: <strong>the game reports distances and marks attempts; the student does the deducing</strong>.</p>
+      <p>Hence the three tools:</p>
       <ul>
         <li><strong>Dig</strong> — asks the game for a clue.</li>
-        <li><strong>Highlight possible squares</strong> — the student paints, by hand, the squares <em>they</em> judge possible. By clicking or by dragging.</li>
+        <li><strong>Highlight possible squares</strong> — the student paints, by hand, the squares <em>they</em> judge possible, by clicking or dragging.</li>
         <li><strong>Erase</strong> — removes marks.</li>
       </ul>
-      <p>And a <strong>Check</strong> button, which compares the student's marking against what the clues actually allow and returns three answers: how many are right, how many were marked that cannot hold the treasure, and how many were missed. The game stops giving the answer and starts grading the attempt.</p>
-      <p>What the game can compute is still there, but behind <strong>support checkboxes that are off by default</strong>: a distance ruler, each clue's squares, the clue's square outline, the compatible squares. They are accessibility and double-checking — not the default path.</p>
+      <p>And the <strong>Check</strong> button, which compares the student's marking against what the clues actually allow and returns three numbers: how many are right, how many were marked in excess, and how many are missing. That is the difference between giving the answer and marking the attempt — and it is what makes the activity self-correcting, with a class working at different speeds without needing the teacher at every step.</p>
+      <p>Everything the game can compute is still available, but behind support boxes that are <strong>off by default</strong>: a distance ruler, the squares of each clue, the clue's square outline, the compatible squares. They exist for accessibility and for checking; switched on from the start, they put the student back in the audience.</p>
     </section>
 
     <section id="tutorial">
-      <h2 class="titulo"><span class="num">6</span>A tutorial found by exhaustive search</h2>
-      <p>The tutorial is 11 steps on an 8 × 8 board with a fixed treasure. The configuration was not picked by hand: it was searched for across all positions, under three teaching requirements.</p>
+      <h2 class="titulo"><span class="num">6</span>The tutorial, in 11 steps</h2>
+      <p>The game opens on an 11-step tutorial, on an 8 × 8 board with a fixed treasure, which can serve as the first half hour of the lesson — or be skipped with one click if the class already has the rule. The configuration is not arbitrary: it was found by sweeping every position on the board, under three teaching requirements.</p>
       <ol>
-        <li>The <strong>first</strong> clue's square fits entirely on the board — 16 squares, side 5. Near a corner the square gets clipped by the edge and becomes an "L", which contradicts the sentence "it is the border of a square" in the very step where that sentence is said.</li>
-        <li>Two clues leave a <strong>band</strong> of 5 squares, not a handful of scattered ones — the common case from section 3, rather than the pretty one.</li>
+        <li>The square of the <strong>first</strong> clue fits entirely on the board — 16 squares, side 5. In a corner the square gets cut by the edge and becomes an "L", contradicting the phrase "it is the border of a square" at the very step where that phrase is said.</li>
+        <li>Two clues leave a <strong>band</strong> of 5 squares, not a scatter of loose ones — the common case from section 3, not the pretty one.</li>
         <li>Only the <strong>third</strong> clue closes down to a single square.</li>
       </ol>
       <figure class="codigo"><figcaption><span>the script: 16 squares → 5 in a band → 1</span></figcaption><pre><code>      1 2 3 4 5 6 7 8        A = 1st dig, answers 2
@@ -205,20 +206,39 @@ larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre><
    6  . . . . . . . .        after A      : 16 squares
    7  C . . . . . . .        after A and B:  5 squares (column 4)
    8  . . . . . . . .        after A, B, C:  1 square</code></pre></figure>
-      <p>On action steps the text box moves off the board and into a side panel: any square it covers is a square the student may need to mark. On reading steps it returns to the centre, over a dimmed board, where there is nothing to click behind it.</p>
-      <p>On the last step the game does <em>not</em> point at the square. After the third clue, working out which one it is and digging it is the close of the exercise.</p>
+      <p>On action steps the text box sits in a panel beside the board, never on top of it: any square it covers is a square the student may need to mark. On reading steps it returns to the centre, over the dimmed board, where there is nothing to click behind it.</p>
+      <p>At the last step the game does <em>not</em> point at the square. After the third clue, working out which one it is and digging there is the close of the exercise.</p>
+      <div class="dica">
+        <p><strong>On the web, the tutorial always opens.</strong> In a computer lab the browser belongs to the machine, not to the student: if the game remembered that the tutorial "was done", the second person to sit down would land on the big board with no lesson. Anyone who already knows skips it in one click.</p>
+      </div>
+    </section>
+
+    <section id="roteiro">
+      <h2 class="titulo"><span class="num">7</span>A plan for the classroom</h2>
+      <p>One possible sequence for about 50 minutes, on the 8 × 8 board. What matters is that <strong>each clue is discussed before the next one is asked for</strong>: the value of the activity lies in the gap between an answer and the next question.</p>
+      <ol>
+        <li><strong>Away from the computer, 5 min.</strong> Draw an 8 × 8 on the board and hide the treasure on a slip of paper. Ask for a square, answer with the distance, and hand the question back: <em>what does that answer already rule out?</em> A class usually rules out very little, and it is good that they notice this before they have any tools.</li>
+        <li><strong>The figure of a clue, 10 min.</strong> In the game, each student digs once and paints the compatible squares by hand. Before they click Check, ask for a prediction: <em>how many squares did you mark?</em> With clue <var>r</var> and the whole square inside the board, it is 8<var>r</var> squares — 8 for clue 1, 16 for clue 2. Anyone who painted the interior of the square finds the mistake on their own.</li>
+        <li><strong>The two-clue trap, 15 min.</strong> Ask for the second dig <em>on the same row</em> as the first. The intersection gives bands, not a point. The question that carries the lesson: <em>why didn't a single square survive?</em> The answer — the sides of the squares are axis-aligned, so they can overlap instead of crossing — is the one genuinely geometric part of the plan.</li>
+        <li><strong>Choosing where to dig, 10 min.</strong> Before the third dig, ask <em>where</em> to dig and why. Compare the choices: digging inside your own band gains little; digging somewhere that cuts across it closes the case. Deciding the next measurement becomes part of the reasoning.</li>
+        <li><strong>Closing, 5 min.</strong> Only now the name: trilateration, three distances, the principle behind GPS. Arriving at the name after the method, rather than before it, is what makes the name mean something.</li>
+      </ol>
+      <div class="dica">
+        <p><strong>Three frequent trips.</strong> Marking the <em>interior</em> of the square rather than only its border — the clue says "the larger of the two distances is exactly <var>r</var>", not "at most <var>r</var>". Forgetting to rule out the dug square itself. And concluding, after two clues and a narrow band, that "it must be one of these two" — the guess the third clue exists to undo.</p>
+      </div>
+      <p>To extend it: the picker goes up to 64 × 64 boards, where the number of digs becomes a score and the question turns into <em>which first square is best</em>. And the smaller-distance rule, in the picker beside it, works as a counterexample: the same game becomes far harder to draw, which explains on its own why the metric matters.</p>
     </section>
 
     <section id="legibilidade">
-      <h2 class="titulo"><span class="num">7</span>Reading a large board</h2>
-      <p>The final board started at 64 × 64 and came down to 32 × 32. The reason is arithmetic: counting 25 squares by eye, on a grid of 4,096 cells nine pixels wide, is not a deduction exercise — it is manual labour. And marking the locus of a clue of 25 would mean painting a ring of nearly 200 squares.</p>
-      <p>Three features came out of that:</p>
+      <h2 class="titulo"><span class="num">8</span>Reading a large board</h2>
+      <p>The board after the tutorial is 32 × 32, and no larger, for an arithmetic reason: counting 25 squares by eye on a grid of 4,096 nine-pixel cells is not a deduction exercise, it is manual labour — and marking the locus of a clue of 25 would mean painting a ring of nearly 200 squares. At 32 × 32 a square is 18 pixels, the fine grid is visible and ruler labels appear every 2.</p>
+      <p>Three features exist for legibility, and it is worth pointing them out to the class at the start:</p>
       <ul>
         <li><strong>Rulers</strong> on the edges, with the label spacing computed from the text width in the actual font — not from a fixed number. The row and column under the cursor light up end to end.</li>
         <li><strong>Guide lines</strong> every 10 squares, drawn even when the fine grid disappears at small sizes.</li>
-        <li><strong>Drag painting</strong>: hold the button and sweep to mark a run of squares.</li>
+        <li><strong>Drag painting</strong>: hold the button and sweep to mark a run of squares, which is what makes a large ring feasible to mark at all.</li>
       </ul>
-      <p>At 32 × 32 a square is 18 pixels instead of 9, the fine grid comes back and ruler labels appear every 2. The 64 × 64 board stays in the picker, as a challenge.</p>
+      <p>The 64 × 64 board stays in the picker, as a challenge for whoever finishes early.</p>
       <div class="dica">
         <p><strong>The figures on this page were measured, not estimated.</strong> The sweeps in Part I walk every position on the board, one by one. And the invariants of the deduction — the treasure never falls among the eliminated squares, and every compatible square produces exactly the same clues as the treasure — were checked over more than 200 random games, across the four board sizes and both rules, with no failures.</p>
       </div>

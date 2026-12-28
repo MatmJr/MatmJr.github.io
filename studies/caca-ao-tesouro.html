@@ -53,10 +53,10 @@
       <p class="rotulo">Geometria discreta e desenho de aula, em Godot</p>
       <h1>Caça ao tesouro</h1>
       <p class="lede">O jogador escava uma casa; o jogo responde a que distância o tesouro está. Com duas ou três respostas dá para cercá-lo — desde que se saiba qual figura cada resposta desenha no tabuleiro.</p>
-      <p>Este caso de estudo acompanha a construção de um jogo que começou com três linhas de regra e virou uma aula de <strong>trilateração</strong> — localizar um ponto pelas distâncias até referências conhecidas, como faz o GPS. O caminho interessante não foi o código: foi descobrir que a primeira regra escolhida atrapalhava a dedução, que duas medidas quase nunca fecham a conta, e que o jogo estava fazendo o raciocínio que deveria ser do aluno.</p>
+      <p>O jogo é uma aula de <strong>trilateração</strong> — localizar um ponto pelas distâncias até referências conhecidas, como faz o GPS. Esta página apresenta a geometria por trás das dicas, que é mais interessante do que parece, e um roteiro de como conduzir a aula: o que pedir à turma em cada etapa, que pergunta fazer antes de revelar a próxima dica, e onde o raciocínio costuma tropeçar.</p>
       <nav class="indice-rapido" aria-label="Partes do caso de estudo">
         <a href="#geometria">Parte I · A geometria da dica</a>
-        <a href="#aula">Parte II · O jogo como aula</a>
+        <a href="#aula">Parte II · Conduzindo a aula</a>
       </nav>
     </div>
 
@@ -89,10 +89,11 @@
         <li><a href="#tres">4. Por que três</a></li>
       </ol>
       <ol>
-        <li><a href="#aula"><b>Parte II · O jogo como aula</b></a></li>
-        <li><a href="#quem-deduz">5. Quem deduz é o aluno</a></li>
-        <li><a href="#tutorial">6. Um tutorial por busca exaustiva</a></li>
-        <li><a href="#legibilidade">7. Ler um tabuleiro grande</a></li>
+        <li><a href="#aula"><b>Parte II · Conduzindo a aula</b></a></li>
+        <li><a href="#quem-deduz">5. O que o jogo faz, o que o aluno faz</a></li>
+        <li><a href="#tutorial">6. O tutorial, em 11 passos</a></li>
+        <li><a href="#roteiro">7. Um roteiro para a turma</a></li>
+        <li><a href="#legibilidade">8. Ler um tabuleiro grande</a></li>
       </ol>
     </details>
   </nav>
@@ -102,7 +103,7 @@
     <div class="parte" id="geometria">
       <p class="rotulo">Parte I</p>
       <h2>A geometria da dica</h2>
-      <p>O que cada resposta do jogo diz sobre onde o tesouro pode estar. Todos os números desta parte foram medidos com o próprio código do jogo, por varredura exaustiva do tabuleiro.</p>
+      <p>O que cada resposta do jogo diz sobre onde o tesouro pode estar — e por que essa resposta é desenhável. Os números desta parte vêm de varreduras exaustivas do tabuleiro, feitas com o próprio código do jogo.</p>
     </div>
 
     <section id="regra">
@@ -110,15 +111,15 @@
       <p>O tabuleiro é uma grade. O tesouro está numa casa. Quando o jogador escava a casa <var>(x, y)</var>, o jogo precisa transformar duas diferenças — a de colunas e a de linhas — num número só. Há duas escolhas óbvias:</p>
       <figure class="codigo"><figcaption><span>as duas regras</span></figcaption><pre><code class="py">menor = min(abs(dx), abs(dy))   # distância mínima
 maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></pre></figure>
-      <p>A primeira versão usava a menor. Parece inofensiva, e é a que a frase "a menor distância até o tesouro" sugere. Na prática ela atrapalha: a dica <strong>1</strong> tanto pode significar "uma coluna ao lado" quanto "uma coluna ao lado e quatro linhas acima". O número pequeno dá a sensação de estar perto quando não se está, e a figura que ele desenha no tabuleiro são quatro faixas que correm até a borda.</p>
-      <p>A maior distância não tem esse problema: ela limita as <em>duas</em> diferenças de uma vez. Dica 4 quer dizer que nenhuma das duas passa de 4, e que pelo menos uma vale exatamente 4.</p>
+      <p>A menor é a que a frase "a menor distância até o tesouro" sugere, e é a que engana. Com ela, a dica <strong>1</strong> tanto pode significar "uma coluna ao lado" quanto "uma coluna ao lado e quatro linhas acima": o número pequeno dá a sensação de estar perto quando não se está. A figura que essa dica desenha no tabuleiro são quatro faixas que correm até a borda, e faixa aberta é difícil de cruzar de cabeça.</p>
+      <p>A maior limita as <em>duas</em> diferenças de uma vez. Dica 4 quer dizer que nenhuma delas passa de 4 e que pelo menos uma vale exatamente 4 — o que, como a seção seguinte mostra, fecha uma figura. Por isso o jogo abre na maior distância, e deixa a menor no seletor como contraexemplo.</p>
       <div class="dica">
-        <p><strong>O que a medição mostrou.</strong> Em 300 partidas num tabuleiro 10 × 10, o número médio de casas ainda possíveis depois de cada dica foi:</p>
+        <p><strong>O que a medição mostra.</strong> Em 300 partidas num tabuleiro 10 × 10, o número médio de casas ainda possíveis depois de cada dica foi:</p>
         <ul>
           <li>maior distância: 14,2 → 4,4 → 2,4 → 1,8 → 1,5</li>
           <li>menor distância: 19,9 → 5,8 → 2,4 → 1,6 → 1,3</li>
         </ul>
-        <p>Ou seja: as duas regras <em>podam</em> o tabuleiro de forma parecida, e a menor até fecha um pouco mais rápido no fim. A vantagem da maior não está em eliminar mais casas — está na <strong>forma</strong> do que sobra, que é o que um aluno consegue desenhar e cruzar de cabeça. O jogo mantém as duas regras selecionáveis, com a menor servindo de contraexemplo.</p>
+        <p>Ou seja: as duas regras <em>podam</em> o tabuleiro de forma parecida, e a menor até fecha um pouco mais rápido no fim. A vantagem da maior não está em eliminar mais casas — está na <strong>forma</strong> do que sobra, que é o que um aluno consegue desenhar e cruzar de cabeça. Vale dizer isso à turma: a escolha não é sobre eficiência, é sobre o que dá para ver.</p>
       </div>
     </section>
 
@@ -134,7 +135,7 @@ maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></p
    6  . . . . . . . .
    7  . . . . . . . .
    8  . . . . . . . .</code></pre></figure>
-      <p>Com a menor distância, o mesmo conjunto vira quatro retas que atravessam o tabuleiro — informação tão útil quanto a outra, mas que não se fecha em nada que caiba na cabeça. Essa é a diferença que decidiu a regra padrão.</p>
+      <p>Com a menor distância, o mesmo conjunto vira quatro retas que atravessam o tabuleiro — informação tão útil quanto a outra, mas que não se fecha em nada que caiba na cabeça. É essa diferença, e não a quantidade de casas eliminadas, que separa as duas regras.</p>
     </section>
 
     <section id="faixas">
@@ -154,9 +155,9 @@ maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></p
    A, B = casas escavadas    a, b = quadrado de cada uma
    # = casas compatíveis com AS DUAS dicas (8 casas)</code></pre></figure>
       <div class="dica">
-        <p><strong>Quão comum é isso?</strong> Varri as <strong>124.992</strong> combinações possíveis de (primeira escavação, segunda escavação, posição do tesouro) num tabuleiro 8 × 8. Em <strong>59,5%</strong> delas o cruzamento das duas dicas contém um segmento de três ou mais casas alinhadas. O tamanho isolado mais frequente é duas casas, com 22,6% — mas faixa é o comportamento majoritário, não o azar.</p>
+        <p><strong>Quão comum é isso?</strong> Uma varredura das <strong>124.992</strong> combinações possíveis de (primeira escavação, segunda escavação, posição do tesouro) num tabuleiro 8 × 8 responde: em <strong>59,5%</strong> delas o cruzamento das duas dicas contém um segmento de três ou mais casas alinhadas. O tamanho isolado mais frequente é duas casas, com 22,6% — mas faixa é o comportamento majoritário, não o azar.</p>
       </div>
-      <p>Isso tem uma consequência direta no desenho da aula: um exemplo em que duas dicas fecham em duas casas é um exemplo <em>escolhido</em>. Ensinar com ele deixa o aluno com a impressão de que duas medidas bastam.</p>
+      <p>Daí uma recomendação prática para quem dá a aula: um exemplo em que duas dicas fecham em duas casas é um exemplo <em>escolhido</em>. Ensinar com ele deixa a turma com a impressão de que duas medidas bastam — e a impressão é falsa na maioria dos casos.</p>
     </section>
 
     <section id="tres">
@@ -171,26 +172,26 @@ maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></p
     <!-- ============================== PARTE II ============================== -->
     <div class="parte" id="aula">
       <p class="rotulo">Parte II</p>
-      <h2>O jogo como aula</h2>
-      <p>Três decisões de desenho que mudaram o que o jogo ensina, e por que cada uma foi tomada.</p>
+      <h2>Conduzindo a aula</h2>
+      <p>O que o jogo entrega pronto, o que fica por conta do aluno, e uma sequência de sala que leva a turma da primeira dica até o nome da técnica.</p>
     </div>
 
     <section id="quem-deduz">
-      <h2 class="titulo"><span class="num">5</span>Quem deduz é o aluno</h2>
-      <p>A primeira versão das ferramentas tinha um botão que <em>acendia sozinho</em> as casas compatíveis com as dicas. Era bonito, e era o erro central: o jogo fazia a parte que é a aula. O aluno virava espectador de uma dedução que não fez.</p>
-      <p>A versão atual inverte isso. As ferramentas são três:</p>
+      <h2 class="titulo"><span class="num">5</span>O que o jogo faz, o que o aluno faz</h2>
+      <p>O jogo sabe calcular sozinho quais casas sobraram. Se mostrasse isso de saída, faria a parte que é a aula, e o aluno viraria espectador de uma dedução que não fez. A divisão de trabalho é deliberada: <strong>o jogo informa distâncias e corrige tentativas; quem deduz é o aluno</strong>.</p>
+      <p>Daí as três ferramentas:</p>
       <ul>
         <li><strong>Escavar</strong> — pede uma dica ao jogo.</li>
-        <li><strong>Destacar possíveis casas</strong> — o aluno pinta, à mão, as casas que <em>ele</em> julga possíveis. Clicando ou arrastando.</li>
+        <li><strong>Destacar possíveis casas</strong> — o aluno pinta, à mão, as casas que <em>ele</em> julga possíveis, clicando ou arrastando.</li>
         <li><strong>Apagar</strong> — tira marcas.</li>
       </ul>
-      <p>E um botão <strong>Conferir</strong>, que compara a marcação do aluno com o que as dicas realmente permitem e devolve três respostas: quantas estão certas, quantas marcou a mais e quantas faltaram. O jogo deixa de dar a resposta e passa a corrigir a tentativa.</p>
-      <p>O que o jogo sabe calcular continua lá, mas atrás de caixas de <strong>apoio desligadas por padrão</strong>: régua de distâncias, casas de cada dica, quadrado da dica, casas compatíveis. São acessibilidade e conferência — não o caminho padrão.</p>
+      <p>E o botão <strong>Conferir</strong>, que compara a marcação do aluno com o que as dicas realmente permitem e devolve três números: quantas casas estão certas, quantas foram marcadas a mais e quantas faltaram. É a diferença entre dar a resposta e corrigir a tentativa — e é o que torna a atividade autocorretiva, com a turma trabalhando em ritmos diferentes sem depender do professor a cada passo.</p>
+      <p>O que o jogo sabe calcular continua disponível, mas em caixas de <strong>apoio desligadas por padrão</strong>: régua de distâncias, casas de cada dica, quadrado da dica, casas compatíveis. Servem para acessibilidade e para conferência; ligadas desde o início, devolvem o aluno à plateia.</p>
     </section>
 
     <section id="tutorial">
-      <h2 class="titulo"><span class="num">6</span>Um tutorial por busca exaustiva</h2>
-      <p>O tutorial tem 11 passos num tabuleiro 8 × 8 com tesouro fixo. A configuração não foi escolhida à mão: foi procurada por varredura de todas as posições, com três exigências de aula.</p>
+      <h2 class="titulo"><span class="num">6</span>O tutorial, em 11 passos</h2>
+      <p>O jogo abre num tutorial de 11 passos, em tabuleiro 8 × 8 com tesouro fixo, que pode ser usado como a primeira meia hora da aula — ou dispensado com um clique, se a turma já entendeu a regra. A configuração não é arbitrária: foi escolhida por varredura de todas as posições do tabuleiro, com três exigências didáticas.</p>
       <ol>
         <li>O quadrado da <strong>primeira</strong> dica cabe inteiro no tabuleiro — 16 casas, lado 5. Num canto, o quadrado sai cortado pela borda e vira um "L", o que contradiz a frase "é a borda de um quadrado" justamente no passo em que ela é dita.</li>
         <li>Duas dicas deixam uma <strong>faixa</strong> de 5 casas, não um punhado de casas soltas — o caso comum da seção 3, e não o caso bonito.</li>
@@ -205,20 +206,39 @@ maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></p
    6  . . . . . . . .        depois de A      : 16 casas
    7  C . . . . . . .        depois de A e B  :  5 casas (coluna 4)
    8  . . . . . . . .        depois de A, B, C:  1 casa</code></pre></figure>
-      <p>Nos passos de ação, a caixa de texto sai de cima do tabuleiro e vai para um painel ao lado: qualquer casa coberta é uma casa que o aluno pode precisar marcar. Nos passos de leitura ela volta ao centro, sobre o tabuleiro escurecido, onde não há nada para clicar atrás dela.</p>
+      <p>Nos passos de ação a caixa de texto fica num painel ao lado do tabuleiro, nunca sobre ele: qualquer casa coberta é uma casa que o aluno pode precisar marcar. Nos passos de leitura ela volta ao centro, sobre o tabuleiro escurecido, onde não há nada para clicar atrás dela.</p>
       <p>No último passo o jogo <em>não</em> aponta a casa. Depois da terceira dica, descobrir qual é e escavar é o fecho do exercício.</p>
+      <div class="dica">
+        <p><strong>Na web, o tutorial sempre abre.</strong> Num laboratório o navegador é da máquina, não do aluno: se o jogo lembrasse que "já foi feito", o segundo a sentar cairia direto no tabuleiro grande, sem a aula. Quem já sabe pula num clique.</p>
+      </div>
+    </section>
+
+    <section id="roteiro">
+      <h2 class="titulo"><span class="num">7</span>Um roteiro para a turma</h2>
+      <p>Uma sequência possível para cerca de 50 minutos, com o tabuleiro 8 × 8. O essencial é que <strong>cada dica seja discutida antes da seguinte ser pedida</strong>: o valor da atividade está no intervalo entre uma resposta e a próxima pergunta.</p>
+      <ol>
+        <li><strong>Sem computador, 5 min.</strong> Desenhe um 8 × 8 no quadro e esconda o tesouro num papel. Peça uma casa, responda a distância e devolva a pergunta: <em>o que essa resposta já elimina?</em> A turma costuma eliminar pouco, e é bom que perceba isso antes de ter ferramenta.</li>
+        <li><strong>A figura da dica, 10 min.</strong> No jogo, cada aluno escava uma vez e pinta à mão as casas compatíveis. Antes de clicar em Conferir, peça uma previsão: <em>quantas casas você marcou?</em> Com a dica <var>r</var> e o quadrado inteiro dentro do tabuleiro, são 8<var>r</var> casas — 8 para a dica 1, 16 para a 2. Quem marcou o interior do quadrado descobre o erro sozinho.</li>
+        <li><strong>A armadilha das duas dicas, 15 min.</strong> Peça a segunda escavação <em>na mesma linha</em> da primeira. O cruzamento dá faixas, não um ponto. A pergunta que vale a aula: <em>por que não sobrou uma casa só?</em> A resposta — os lados dos quadrados são paralelos aos eixos, então podem se sobrepor em vez de se cruzar — é a única parte realmente geométrica do roteiro.</li>
+        <li><strong>Escolher onde cavar, 10 min.</strong> Antes da terceira escavação, pergunte <em>onde</em> cavar e por quê. Compare as escolhas: quem cava dentro da própria faixa ganha pouco; quem cava num lugar que a atravessa fecha o caso. Decidir a próxima medida passa a fazer parte do raciocínio.</li>
+        <li><strong>Fecho, 5 min.</strong> Só agora o nome: trilateração, três distâncias, o princípio do GPS. Chegar ao nome depois do método, e não antes, é o que faz o nome significar alguma coisa.</li>
+      </ol>
+      <div class="dica">
+        <p><strong>Três tropeços frequentes.</strong> Marcar o <em>interior</em> do quadrado, e não só a borda — a dica diz "a maior das distâncias é exatamente <var>r</var>", não "até <var>r</var>". Esquecer de descartar a própria casa escavada. E concluir, depois de duas dicas e uma faixa estreita, que "deve ser uma dessas duas" — o palpite que a terceira dica existe para desfazer.</p>
+      </div>
+      <p>Para estender: o seletor leva a tabuleiros de até 64 × 64, onde o número de escavações vira placar e a pergunta passa a ser <em>qual a melhor primeira casa</em>. E a regra da menor distância, no seletor ao lado, serve de contraexemplo: a mesma partida fica bem mais difícil de desenhar, o que explica sozinho por que a métrica importa.</p>
     </section>
 
     <section id="legibilidade">
-      <h2 class="titulo"><span class="num">7</span>Ler um tabuleiro grande</h2>
-      <p>O tabuleiro final começou com 64 × 64 e foi reduzido para 32 × 32. O motivo é aritmético: contar 25 casas a olho, numa grade de 4.096 células com 9 pixels cada, não é exercício de dedução — é trabalho braçal. E marcar o lugar geométrico de uma dica 25 exigiria pintar um anel de quase 200 casas.</p>
-      <p>Três recursos vieram dessa constatação:</p>
+      <h2 class="titulo"><span class="num">8</span>Ler um tabuleiro grande</h2>
+      <p>O tabuleiro depois do tutorial é 32 × 32, e não maior, por um motivo aritmético: contar 25 casas a olho numa grade de 4.096 células de 9 pixels não é exercício de dedução, é trabalho braçal — e marcar o lugar geométrico de uma dica 25 exigiria pintar um anel de quase 200 casas. A 32 × 32 a casa tem 18 pixels, a grade fina aparece e os números da régua saem de 2 em 2.</p>
+      <p>Três recursos existem para a leitura, e vale apontá-los à turma no início:</p>
       <ul>
         <li><strong>Réguas</strong> nas bordas, com o passo dos números calculado a partir da largura do texto na fonte real — não de um valor fixo. Linha e coluna sob o cursor acendem de ponta a ponta.</li>
         <li><strong>Linhas-guia</strong> a cada 10 casas, desenhadas mesmo quando a grade fina some de tão pequena.</li>
-        <li><strong>Marcação por arrasto</strong>: segurar o botão e passar por cima pinta em série.</li>
+        <li><strong>Marcação por arrasto</strong>: segurar o botão e passar por cima pinta em série, o que torna viável marcar um anel grande.</li>
       </ul>
-      <p>Com 32 × 32 a casa tem 18 pixels em vez de 9, a grade fina reaparece e os números da régua saem de 2 em 2. O 64 × 64 continua no seletor, como desafio.</p>
+      <p>O 64 × 64 continua no seletor, como desafio para quem terminar antes.</p>
       <div class="dica">
         <p><strong>Os números desta página foram medidos, não estimados.</strong> As varreduras da Parte I percorrem todas as posições do tabuleiro, uma a uma. E os invariantes da dedução — o tesouro nunca cai entre as casas eliminadas, e toda casa compatível produz exatamente as mesmas dicas que ele — foram conferidos em mais de 200 partidas aleatórias, nos quatro tamanhos de tabuleiro e nas duas regras, sem nenhuma falha.</p>
       </div>

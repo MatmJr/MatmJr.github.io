@@ -48,28 +48,76 @@
 
 /* Em tela cheia a caixa deixa de ser uma miniatura: some a proporção fixa, a
    borda e o arredondado, e o iframe toma a tela inteira. */
-/* Regras separadas de propósito: um seletor desconhecido invalida a lista
-   inteira, e :-webkit-full-screen não existe no Firefox. Agrupadas, nenhum
-   dos dois navegadores receberia o estilo. */
-.jogo-caixa:fullscreen {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  border: 0;
-  border-radius: 0;
+/* ---------------------------------------------------------------- o palco */
+
+/* Abrir é mudar de posição, não mudar de lugar no DOM: reposicionar um iframe
+   recarrega o documento dele e reiniciaria a partida. */
+.jogo-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(8, 7, 5, .86);
+  backdrop-filter: blur(2px);
 }
 
-.jogo-caixa:-webkit-full-screen {
-  width: 100%;
-  height: 100%;
+.jogo-caixa.jogo-ampliado {
+  position: fixed;
+  inset: 2.5vmin;
+  z-index: 100;
+  width: auto;
+  height: auto;
   aspect-ratio: auto;
-  border: 0;
-  border-radius: 0;
+  padding-top: 38px;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, .55);
 }
 
-/* Aparece quando o visitante sai da tela cheia (Esc) e o jogo fica preso na
-   caixa pequena, ou quando o navegador recusa tela cheia. */
-.jogo-voltar {
+body.jogo-travado { overflow: hidden; }
+
+.jogo-barra {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  height: 38px;
+  padding: 0 .5rem;
+  background: #16130e;
+  border-bottom: 1px solid rgba(232, 195, 90, .18);
+}
+
+.jogo-barra strong {
+  flex: 1;
+  color: #e8c35a;
+  font-size: .9rem;
+  letter-spacing: .01em;
+}
+
+.jogo-barra button {
+  border: 1px solid rgba(232, 195, 90, .35);
+  border-radius: 6px;
+  padding: .2rem .6rem;
+  background: transparent;
+  color: #e8c35a;
+  font: inherit;
+  font-size: .8rem;
+  cursor: pointer;
+}
+
+.jogo-barra button:hover,
+.jogo-barra button:focus-visible { background: rgba(232, 195, 90, .14); }
+.jogo-barra .jogo-fechar { border-color: rgba(232, 195, 90, .55); }
+
+/* Em tela cheia a caixa já ocupa a tela: sem margem e sem sombra. Regras
+   separadas de propósito — um seletor desconhecido invalida a lista inteira, e
+   :-webkit-full-screen não existe no Firefox. */
+.jogo-caixa:fullscreen { inset: 0; border-radius: 0; box-shadow: none; }
+.jogo-caixa:-webkit-full-screen { inset: 0; border-radius: 0; box-shadow: none; }
+
+/* Botão que devolve a miniatura ao palco. Precisa existir porque o iframe
+   cobre a caixa: um clique na miniatura cairia dentro do jogo. */
+.jogo-reabrir {
   position: absolute;
   inset: 0;
   display: flex;
@@ -87,9 +135,7 @@
   transition: background .18s ease;
 }
 
-.jogo-voltar:hover,
-.jogo-voltar:focus-visible { background: rgba(13, 11, 8, .92); }
-.jogo-voltar strong { font-size: 1rem; }
-.jogo-voltar span { color: #b3a794; font-size: .8rem; }
-.jogo-caixa:fullscreen .jogo-voltar { display: none; }
-.jogo-caixa:-webkit-full-screen .jogo-voltar { display: none; }
+.jogo-reabrir:hover,
+.jogo-reabrir:focus-visible { background: rgba(13, 11, 8, .92); }
+.jogo-reabrir strong { font-size: 1rem; }
+.jogo-reabrir span { color: #b3a794; font-size: .8rem; }

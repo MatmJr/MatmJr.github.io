@@ -69,7 +69,7 @@
         <button type="button" class="jogo-cartaz" id="jogo-abrir">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
           <strong>Load the game</strong>
-          <span>about 32 MB · opens full screen, nothing to install</span>
+          <span>about 32 MB · opens in a large panel, nothing to install</span>
         </button>
       </div>
       <p class="dica">It opens with an 11-step tutorial. After that: the <strong>mouse wheel</strong> zooms, the <strong>right button</strong> pans, and the <strong>Highlight</strong> tool paints squares as you drag. Built for keyboard and mouse — on a phone, reading beats playing. The interface is in Portuguese. <a href="goldhunt/" target="_blank" rel="noopener">Open full screen</a>.</p>
@@ -224,8 +224,8 @@ larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre><
       </div>
     </section>
 
-    <section id="referencias">
-      <h2 class="titulo">References and code</h2>
+    <section id="observacoes">
+      <h2 class="titulo">Notes</h2>
       <ul>
         <li>Built in <strong>Godot 4.8</strong>, in GDScript, with the board drawn by hand in <code>_draw()</code> — no grid nodes, so it can carry 4,096 cells with zoom and panning.</li>
         <li>Chebyshev (king) metric: the ball of radius <var>r</var> is the square of side 2<var>r</var>+1, which makes each clue's locus drawable with a ruler.</li>

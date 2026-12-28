@@ -57,7 +57,6 @@
       <nav class="indice-rapido" aria-label="Parts of this case study">
         <a href="#geometria">Part I · The geometry of a clue</a>
         <a href="#aula">Part II · The game as a lesson</a>
-        <a href="#verificacao">Part III · How it was verified</a>
       </nav>
     </div>
 
@@ -70,7 +69,7 @@
         <button type="button" class="jogo-cartaz" id="jogo-abrir">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
           <strong>Load the game</strong>
-          <span>about 32 MB · runs in the browser, nothing to install</span>
+          <span>about 32 MB · opens full screen, nothing to install</span>
         </button>
       </div>
       <p class="dica">It opens with an 11-step tutorial. After that: the <strong>mouse wheel</strong> zooms, the <strong>right button</strong> pans, and the <strong>Highlight</strong> tool paints squares as you drag. Built for keyboard and mouse — on a phone, reading beats playing. The interface is in Portuguese. <a href="goldhunt/" target="_blank" rel="noopener">Open full screen</a>.</p>
@@ -94,11 +93,6 @@
         <li><a href="#quem-deduz">5. The student does the deducing</a></li>
         <li><a href="#tutorial">6. A tutorial found by exhaustive search</a></li>
         <li><a href="#legibilidade">7. Reading a large board</a></li>
-      </ol>
-      <ol>
-        <li><a href="#verificacao"><b>Part III · How it was verified</b></a></li>
-        <li><a href="#testes">8. Testing through the real window</a></li>
-        <li><a href="#publicar">9. Publishing on GitHub Pages</a></li>
       </ol>
     </details>
   </nav>
@@ -225,37 +219,9 @@ larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre><
         <li><strong>Drag painting</strong>: hold the button and sweep to mark a run of squares.</li>
       </ul>
       <p>At 32 × 32 a square is 18 pixels instead of 9, the fine grid comes back and ruler labels appear every 2. The 64 × 64 board stays in the picker, as a challenge.</p>
-    </section>
-
-    <!-- ============================== PART III ============================== -->
-    <div class="parte" id="verificacao">
-      <p class="rotulo">Part III</p>
-      <h2>How it was verified</h2>
-      <p>What was tested, how, and what the testing caught that reading the code would not.</p>
-    </div>
-
-    <section id="testes">
-      <h2 class="titulo"><span class="num">8</span>Testing through the real window</h2>
-      <p>The tests do not call the game's functions directly: they open the window and <strong>inject mouse events</strong> with <code>Input.parse_input_event</code>, converting board coordinates to screen ones. The whole tutorial is played through by clicks, and the counts checked are the ones the <em>game</em> computes.</p>
-      <p>This is not fussiness. In one reported bug, the marking tool "did not work". A test calling the functions would pass — and did. The defect was that the white ring of the cursor was identical to the white ring marking clickable squares, while the message told the player to look for "the ones outlined in white". A test that computes click positions from the same transform it is testing can never detect a mismatch between what is drawn and what receives the click.</p>
       <div class="dica">
-        <p><strong>Invariants checked exhaustively</strong>, over more than 200 random games, across the four board sizes and both rules: the treasure is never in the eliminated set; it is always among the compatible squares; every compatible square produces exactly the same clues as the treasure; and the excluded set is exactly the complement of the compatible one. No failures.</p>
+        <p><strong>The figures on this page were measured, not estimated.</strong> The sweeps in Part I walk every position on the board, one by one. And the invariants of the deduction — the treasure never falls among the eliminated squares, and every compatible square produces exactly the same clues as the treasure — were checked over more than 200 random games, across the four board sizes and both rules, with no failures.</p>
       </div>
-      <p>Other figures measured rather than estimated: 8.2 ms per frame at 64 × 64 with 60 forced full redraws; ruler labels checked across 4 board sizes × 4 zoom levels, verifying that the drawing box is wider than the text and that neighbouring labels never touch.</p>
-    </section>
-
-    <section id="publicar">
-      <h2 class="titulo"><span class="num">9</span>Publishing on GitHub Pages</h2>
-      <p>The game on this page is the same executable, exported to WebAssembly. There is a well-known catch: a Godot 4 build <strong>with threads</strong> needs <code>SharedArrayBuffer</code>, which browsers only grant to cross-origin-isolated pages — that is, pages served with the <code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Embedder-Policy</code> headers. GitHub Pages serves static files and <strong>cannot set headers</strong>, so such a build shows a black screen.</p>
-      <p>The way out is to export with <strong>Thread Support turned off</strong>, which uses the <code>web_nothreads</code> template and needs no <code>SharedArrayBuffer</code>:</p>
-      <figure class="codigo"><figcaption><span>exporting without threads</span></figcaption><pre><code>godot --headless --export-release "Web" target/index.html
-
-# in the Web preset: variant/thread_support=false</code></pre></figure>
-      <p>Verified by serving the exported folder with no special headers at all, imitating Pages. The game's console prints:</p>
-      <div class="saida"><span class="rotulo">console</span><pre>Godot Engine v4.8.stable.official - https://godotengine.org
-OpenGL API OpenGL ES 3.0 (WebGL 2.0) - Compatibility
-Build configuration: Emscripten 6.0.12, single-threaded, no GDExtension support.</pre></div>
-      <p>The cost is real: without threads everything runs on a single thread, and the build weighs about 32 MB. That is why the game on this page is only downloaded once you click <strong>Load the game</strong> — readers don't pay for it.</p>
     </section>
 
     <section id="referencias">

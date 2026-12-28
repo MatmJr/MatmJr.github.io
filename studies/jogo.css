@@ -45,3 +45,51 @@
 .jogo-cartaz span { color: #b3a794; font-size: .85rem; max-width: 30ch; }
 
 .jogo-cartaz[disabled] { cursor: progress; }
+
+/* Em tela cheia a caixa deixa de ser uma miniatura: some a proporção fixa, a
+   borda e o arredondado, e o iframe toma a tela inteira. */
+/* Regras separadas de propósito: um seletor desconhecido invalida a lista
+   inteira, e :-webkit-full-screen não existe no Firefox. Agrupadas, nenhum
+   dos dois navegadores receberia o estilo. */
+.jogo-caixa:fullscreen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+.jogo-caixa:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Aparece quando o visitante sai da tela cheia (Esc) e o jogo fica preso na
+   caixa pequena, ou quando o navegador recusa tela cheia. */
+.jogo-voltar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem;
+  width: 100%;
+  border: 0;
+  background: rgba(13, 11, 8, .82);
+  color: #e8c35a;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+
+.jogo-voltar:hover,
+.jogo-voltar:focus-visible { background: rgba(13, 11, 8, .92); }
+.jogo-voltar strong { font-size: 1rem; }
+.jogo-voltar span { color: #b3a794; font-size: .8rem; }
+.jogo-caixa:fullscreen .jogo-voltar { display: none; }
+.jogo-caixa:-webkit-full-screen .jogo-voltar { display: none; }

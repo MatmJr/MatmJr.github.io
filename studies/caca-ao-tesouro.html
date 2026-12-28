@@ -57,7 +57,6 @@
       <nav class="indice-rapido" aria-label="Partes do caso de estudo">
         <a href="#geometria">Parte I · A geometria da dica</a>
         <a href="#aula">Parte II · O jogo como aula</a>
-        <a href="#verificacao">Parte III · Como foi verificado</a>
       </nav>
     </div>
 
@@ -70,7 +69,7 @@
         <button type="button" class="jogo-cartaz" id="jogo-abrir">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
           <strong>Carregar o jogo</strong>
-          <span>cerca de 32 MB · roda no navegador, sem instalar nada</span>
+          <span>cerca de 32 MB · abre em tela cheia, sem instalar nada</span>
         </button>
       </div>
       <p class="dica">Começa pelo tutorial, de 11 passos. Depois: <strong>roda do mouse</strong> dá zoom, <strong>botão direito</strong> arrasta o tabuleiro e a ferramenta <strong>Destacar</strong> pinta casas por arrasto. Feito para teclado e mouse — no celular, a leitura vale mais que o jogo. <a href="goldhunt/" target="_blank" rel="noopener">Abrir em tela cheia</a>.</p>
@@ -94,11 +93,6 @@
         <li><a href="#quem-deduz">5. Quem deduz é o aluno</a></li>
         <li><a href="#tutorial">6. Um tutorial por busca exaustiva</a></li>
         <li><a href="#legibilidade">7. Ler um tabuleiro grande</a></li>
-      </ol>
-      <ol>
-        <li><a href="#verificacao"><b>Parte III · Como foi verificado</b></a></li>
-        <li><a href="#testes">8. Testar pela janela de verdade</a></li>
-        <li><a href="#publicar">9. Publicar no GitHub Pages</a></li>
       </ol>
     </details>
   </nav>
@@ -225,37 +219,9 @@ maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></p
         <li><strong>Marcação por arrasto</strong>: segurar o botão e passar por cima pinta em série.</li>
       </ul>
       <p>Com 32 × 32 a casa tem 18 pixels em vez de 9, a grade fina reaparece e os números da régua saem de 2 em 2. O 64 × 64 continua no seletor, como desafio.</p>
-    </section>
-
-    <!-- ============================== PARTE III ============================== -->
-    <div class="parte" id="verificacao">
-      <p class="rotulo">Parte III</p>
-      <h2>Como foi verificado</h2>
-      <p>O que foi testado, como, e o que o teste pegou que a leitura do código não pegaria.</p>
-    </div>
-
-    <section id="testes">
-      <h2 class="titulo"><span class="num">8</span>Testar pela janela de verdade</h2>
-      <p>Os testes não chamam as funções do jogo diretamente: eles abrem a janela e <strong>injetam eventos de mouse</strong> com <code>Input.parse_input_event</code>, convertendo coordenadas do tabuleiro para a tela. O tutorial inteiro é percorrido a cliques, e as contagens conferidas são as que o <em>jogo</em> calcula.</p>
-      <p>Isso não é preciosismo. Num dos bugs relatados, a opção de marcar "não funcionava". Um teste que chamasse as funções passaria — e passou. O defeito era que o anel branco do cursor era idêntico ao anel branco que marcava as casas clicáveis, e a mensagem mandava procurar "as de contorno branco". Um teste que calcula a posição do clique a partir da mesma transformação que está testando nunca encontra um descompasso entre o que é desenhado e o que recebe o clique.</p>
       <div class="dica">
-        <p><strong>Invariantes conferidos por exaustão</strong>, em mais de 200 partidas aleatórias, nos quatro tamanhos de tabuleiro e nas duas regras: o tesouro nunca está no conjunto eliminado; está sempre entre as casas compatíveis; toda casa compatível produz exatamente as mesmas dicas que o tesouro; e o conjunto excluído é exatamente o complemento das compatíveis. Nenhuma falha.</p>
+        <p><strong>Os números desta página foram medidos, não estimados.</strong> As varreduras da Parte I percorrem todas as posições do tabuleiro, uma a uma. E os invariantes da dedução — o tesouro nunca cai entre as casas eliminadas, e toda casa compatível produz exatamente as mesmas dicas que ele — foram conferidos em mais de 200 partidas aleatórias, nos quatro tamanhos de tabuleiro e nas duas regras, sem nenhuma falha.</p>
       </div>
-      <p>Outros números medidos, e não estimados: 8,2 ms por quadro no 64 × 64 com 60 redesenhos completos forçados; rótulos de régua conferidos em 4 tamanhos × 4 níveis de zoom, checando que a caixa de desenho é maior que o texto e que rótulos vizinhos não se tocam.</p>
-    </section>
-
-    <section id="publicar">
-      <h2 class="titulo"><span class="num">9</span>Publicar no GitHub Pages</h2>
-      <p>O jogo nesta página é o mesmo executável, exportado para WebAssembly. Há uma pegadinha conhecida: um build do Godot 4 <strong>com threads</strong> precisa de <code>SharedArrayBuffer</code>, que o navegador só libera em páginas com isolamento de origem, isto é, servidas com os cabeçalhos <code>Cross-Origin-Opener-Policy</code> e <code>Cross-Origin-Embedder-Policy</code>. O GitHub Pages serve arquivos estáticos e <strong>não permite definir cabeçalhos</strong>, então esse build mostra tela preta.</p>
-      <p>A saída é exportar com <strong>Thread Support desligado</strong>, que usa o template <code>web_nothreads</code> e dispensa o <code>SharedArrayBuffer</code>:</p>
-      <figure class="codigo"><figcaption><span>export sem threads</span></figcaption><pre><code>godot --headless --export-release "Web" destino/index.html
-
-# no preset Web: variant/thread_support=false</code></pre></figure>
-      <p>Conferido servindo a pasta exportada sem nenhum cabeçalho especial, imitando o Pages. O console do jogo imprime:</p>
-      <div class="saida"><span class="rotulo">console</span><pre>Godot Engine v4.8.stable.official - https://godotengine.org
-OpenGL API OpenGL ES 3.0 (WebGL 2.0) - Compatibility
-Build configuration: Emscripten 6.0.12, single-threaded, no GDExtension support.</pre></div>
-      <p>O custo é real: sem threads, tudo roda numa linha de execução só, e o build pesa cerca de 32 MB. Por isso o jogo nesta página só é baixado quando se clica em <strong>Carregar o jogo</strong> — quem veio ler não paga por ele.</p>
     </section>
 
     <section id="referencias">

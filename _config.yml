@@ -30,4 +30,5 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - studies/fonte
+  - studies/goldhunt/README.md
   - vendor

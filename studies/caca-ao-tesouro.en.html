@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gold Hunt — Marco Mialaret Júnior</title>
+<link rel="alternate" hreflang="pt-BR" href="caca-ao-tesouro.html">
+<link rel="shortcut icon" href="../assets/images/logo.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="../index.html" class="brand">Marco Mialaret<span class="dot">.</span></a>
+
+    <nav class="nav-links" data-nav-links>
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#resume">Resume</a>
+      <a href="../index.html#publications">Publications</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#studies" class="active">Studies</a>
+      <a href="../aulas/" hreflang="pt" title="Course materials (in Portuguese)">Courses</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <nav class="lang-switch" aria-label="Language">
+        <a href="caca-ao-tesouro.en.html" lang="en" aria-current="page">EN</a>
+        <a href="caca-ao-tesouro.html" lang="pt" hreflang="pt-BR">PT</a>
+      </nav>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle colour theme">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" data-nav-toggle aria-label="Open navigation" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<header class="abertura">
+  <div class="envoltorio">
+    <div>
+      <p class="rotulo">Discrete geometry and lesson design, in Godot</p>
+      <h1>Gold Hunt</h1>
+      <p class="lede">The player digs a square; the game answers how far the treasure is. Two or three answers are enough to corner it — provided you know which figure each answer draws on the board.</p>
+      <p>This case study follows a game that started as a three-line rule and turned into a lesson on <strong>trilateration</strong> — locating a point from its distances to known references, the way GPS does. The interesting part was never the code: it was finding out that the first rule chosen got in the way of deduction, that two measurements almost never close the case, and that the game was doing the reasoning that should have been the student's.</p>
+      <nav class="indice-rapido" aria-label="Parts of this case study">
+        <a href="#geometria">Part I · The geometry of a clue</a>
+        <a href="#aula">Part II · The game as a lesson</a>
+        <a href="#verificacao">Part III · How it was verified</a>
+      </nav>
+    </div>
+
+    <div class="demo" aria-labelledby="demo-titulo">
+      <div class="demo-topo">
+        <h2 id="demo-titulo">Play it here</h2>
+        <span class="rotulo">Godot 4.8 · WebAssembly</span>
+      </div>
+      <div class="jogo-caixa" id="jogo-caixa">
+        <button type="button" class="jogo-cartaz" id="jogo-abrir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
+          <strong>Load the game</strong>
+          <span>about 32 MB · runs in the browser, nothing to install</span>
+        </button>
+      </div>
+      <p class="dica">It opens with an 11-step tutorial. After that: the <strong>mouse wheel</strong> zooms, the <strong>right button</strong> pans, and the <strong>Highlight</strong> tool paints squares as you drag. Built for keyboard and mouse — on a phone, reading beats playing. The interface is in Portuguese. <a href="goldhunt/" target="_blank" rel="noopener">Open full screen</a>.</p>
+    </div>
+  </div>
+</header>
+
+<div class="envoltorio corpo">
+  <nav class="sumario" aria-label="Contents">
+    <details id="sumario-detalhes" open>
+      <summary class="rotulo">Contents</summary>
+      <ol>
+        <li><a href="#geometria"><b>Part I · The geometry of a clue</b></a></li>
+        <li><a href="#regra">1. Two rules, two worlds</a></li>
+        <li><a href="#quadrado">2. A clue is a square</a></li>
+        <li><a href="#faixas">3. Two clues don't close it</a></li>
+        <li><a href="#tres">4. Why three</a></li>
+      </ol>
+      <ol>
+        <li><a href="#aula"><b>Part II · The game as a lesson</b></a></li>
+        <li><a href="#quem-deduz">5. The student does the deducing</a></li>
+        <li><a href="#tutorial">6. A tutorial found by exhaustive search</a></li>
+        <li><a href="#legibilidade">7. Reading a large board</a></li>
+      </ol>
+      <ol>
+        <li><a href="#verificacao"><b>Part III · How it was verified</b></a></li>
+        <li><a href="#testes">8. Testing through the real window</a></li>
+        <li><a href="#publicar">9. Publishing on GitHub Pages</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <article>
+    <!-- ============================== PART I ============================== -->
+    <div class="parte" id="geometria">
+      <p class="rotulo">Part I</p>
+      <h2>The geometry of a clue</h2>
+      <p>What each answer tells you about where the treasure can be. Every figure in this part was measured with the game's own code, by exhaustive sweep of the board.</p>
+    </div>
+
+    <section id="regra">
+      <h2 class="titulo"><span class="num">1</span>Two rules, two worlds</h2>
+      <p>The board is a grid. The treasure sits on one square. When the player digs at <var>(x, y)</var>, the game has to turn two differences — in columns and in rows — into a single number. There are two obvious choices:</p>
+      <figure class="codigo"><figcaption><span>the two rules</span></figcaption><pre><code class="py">smaller = min(abs(dx), abs(dy))   # minimum distance
+larger  = max(abs(dx), abs(dy))   # Chebyshev, or "king", distance</code></pre></figure>
+      <p>The first version used the smaller one. It sounds harmless, and it is what the phrase "the shortest distance to the treasure" suggests. In practice it gets in the way: a clue of <strong>1</strong> can mean "one column across" or "one column across and four rows up". The small number feels close when it isn't, and the figure it draws on the board is four strips running off to the edges.</p>
+      <p>The larger distance has no such problem: it bounds <em>both</em> differences at once. A clue of 4 says neither exceeds 4, and at least one is exactly 4.</p>
+      <div class="dica">
+        <p><strong>What the measurement showed.</strong> Over 300 games on a 10 × 10 board, the average number of squares still possible after each clue was:</p>
+        <ul>
+          <li>larger distance: 14.2 → 4.4 → 2.4 → 1.8 → 1.5</li>
+          <li>smaller distance: 19.9 → 5.8 → 2.4 → 1.6 → 1.3</li>
+        </ul>
+        <p>So the two rules <em>prune</em> the board about equally, and the smaller one even closes slightly faster at the end. The advantage of the larger one is not that it eliminates more — it is the <strong>shape</strong> of what remains, which is what a student can draw and intersect in their head. The game keeps both rules selectable, with the smaller one serving as the counterexample.</p>
+      </div>
+    </section>
+
+    <section id="quadrado">
+      <h2 class="titulo"><span class="num">2</span>A clue is a square</h2>
+      <p>Under the larger distance, the set of squares at distance <var>r</var> from a point is exactly the <strong>border of a square</strong> of side 2<var>r</var>+1 centred on it. It is the sphere of the Chebyshev metric — and being a closed, straight-sided figure, it is the right thing to ask someone to draw on graph paper.</p>
+      <figure class="codigo"><figcaption><span>clue 2 from square A: the 16 possible squares</span></figcaption><pre><code>      1 2 3 4 5 6 7 8
+   1  . . . # # # # #
+   2  . . . # . . . #
+   3  . . . # . A . #
+   4  . . . # . . . #
+   5  . . . # # # # #
+   6  . . . . . . . .
+   7  . . . . . . . .
+   8  . . . . . . . .</code></pre></figure>
+      <p>Under the smaller distance the same set becomes four lines crossing the whole board — just as informative, but it closes into nothing you can hold in your head. That difference decided the default rule.</p>
+    </section>
+
+    <section id="faixas">
+      <h2 class="titulo"><span class="num">3</span>Two clues don't close it</h2>
+      <p>The next step looks immediate: two clues, two squares, and the treasure sits where they cross. Two squares drawn in the plane meet in at most eight points, so you would expect very few candidates to survive.</p>
+      <p>Except that the sides of these squares are <strong>straight and axis-aligned</strong>. When two digs fall on the same row and answer the same distance, the top sides of both squares lie on the same line — and the intersection stops being a point and becomes a segment:</p>
+      <figure class="codigo"><figcaption><span>two clues on the same row, same distance: the intersection (#) is two bands</span></figcaption><pre><code>      1 2 3 4 5 6 7 8
+   1  . . . . . . . .
+   2  a a # # # # b b      &lt;- band
+   3  . . b . . a . .
+   4  . . b . . a . .
+   5  . . A . . B . .
+   6  . . b . . a . .
+   7  . . b . . a . .
+   8  a a # # # # b b      &lt;- band
+
+   A, B = squares dug        a, b = each one's square locus
+   # = compatible with BOTH clues (8 squares)</code></pre></figure>
+      <div class="dica">
+        <p><strong>How common is that?</strong> I swept all <strong>124,992</strong> combinations of (first dig, second dig, treasure position) on an 8 × 8 board. In <strong>59.5%</strong> of them the intersection of the two clues contains a run of three or more aligned squares. The most frequent single size is two squares, at 22.6% — but bands are the majority behaviour, not bad luck.</p>
+      </div>
+      <p>That has a direct consequence for lesson design: an example where two clues close down to two squares is a <em>chosen</em> example. Teaching with it leaves the student believing that two measurements suffice.</p>
+    </section>
+
+    <section id="tres">
+      <h2 class="titulo"><span class="num">4</span>Why three</h2>
+      <p>When what remains is a vertical band, it has already fixed the column and says nothing about the row. The third dig, then, is not just "one more": it has to come from somewhere that constrains the <em>rows</em> — that is, that cuts across the band. Choosing where to dig becomes part of the reasoning.</p>
+      <p>That is where the technique's name comes from: <strong>trilateration</strong> — <em>tri</em>, three; <em>lateration</em>, measuring distances. Three distances. Two give you a band; the third picks the point.</p>
+      <div class="dica">
+        <p><strong>Trilateration, not triangulation.</strong> Both corner a point using known references, but they measure different things: classical <em>triangulation</em> measures <strong>angles</strong> from known points; <strong>trilateration</strong> measures <strong>distances</strong>. This game only ever reports distances — never directions — so it is trilateration, with the Chebyshev metric in place of the Euclidean one. It is also the principle behind GPS, which locates a receiver from its distances to the satellites.</p>
+      </div>
+    </section>
+
+    <!-- ============================== PART II ============================== -->
+    <div class="parte" id="aula">
+      <p class="rotulo">Part II</p>
+      <h2>The game as a lesson</h2>
+      <p>Three design decisions that changed what the game teaches, and why each was made.</p>
+    </div>
+
+    <section id="quem-deduz">
+      <h2 class="titulo"><span class="num">5</span>The student does the deducing</h2>
+      <p>The first version of the tools had a button that <em>lit up</em> the squares compatible with the clues by itself. It looked good, and it was the central mistake: the game was doing the part that <em>is</em> the lesson. The student became a spectator to a deduction they never made.</p>
+      <p>The current version inverts that. There are three tools:</p>
+      <ul>
+        <li><strong>Dig</strong> — asks the game for a clue.</li>
+        <li><strong>Highlight possible squares</strong> — the student paints, by hand, the squares <em>they</em> judge possible. By clicking or by dragging.</li>
+        <li><strong>Erase</strong> — removes marks.</li>
+      </ul>
+      <p>And a <strong>Check</strong> button, which compares the student's marking against what the clues actually allow and returns three answers: how many are right, how many were marked that cannot hold the treasure, and how many were missed. The game stops giving the answer and starts grading the attempt.</p>
+      <p>What the game can compute is still there, but behind <strong>support checkboxes that are off by default</strong>: a distance ruler, each clue's squares, the clue's square outline, the compatible squares. They are accessibility and double-checking — not the default path.</p>
+    </section>
+
+    <section id="tutorial">
+      <h2 class="titulo"><span class="num">6</span>A tutorial found by exhaustive search</h2>
+      <p>The tutorial is 11 steps on an 8 × 8 board with a fixed treasure. The configuration was not picked by hand: it was searched for across all positions, under three teaching requirements.</p>
+      <ol>
+        <li>The <strong>first</strong> clue's square fits entirely on the board — 16 squares, side 5. Near a corner the square gets clipped by the edge and becomes an "L", which contradicts the sentence "it is the border of a square" in the very step where that sentence is said.</li>
+        <li>Two clues leave a <strong>band</strong> of 5 squares, not a handful of scattered ones — the common case from section 3, rather than the pretty one.</li>
+        <li>Only the <strong>third</strong> clue closes down to a single square.</li>
+      </ol>
+      <figure class="codigo"><figcaption><span>the script: 16 squares → 5 in a band → 1</span></figcaption><pre><code>      1 2 3 4 5 6 7 8        A = 1st dig, answers 2
+   1  . . . # # # # #        B = 2nd dig, answers 3
+   2  B . . T . . . #        C = 3rd dig, answers 5
+   3  . . . # . A . #        T = treasure
+   4  . . . # . . . #        # = possible after the 1st clue
+   5  . . . # # # # #
+   6  . . . . . . . .        after A      : 16 squares
+   7  C . . . . . . .        after A and B:  5 squares (column 4)
+   8  . . . . . . . .        after A, B, C:  1 square</code></pre></figure>
+      <p>On action steps the text box moves off the board and into a side panel: any square it covers is a square the student may need to mark. On reading steps it returns to the centre, over a dimmed board, where there is nothing to click behind it.</p>
+      <p>On the last step the game does <em>not</em> point at the square. After the third clue, working out which one it is and digging it is the close of the exercise.</p>
+    </section>
+
+    <section id="legibilidade">
+      <h2 class="titulo"><span class="num">7</span>Reading a large board</h2>
+      <p>The final board started at 64 × 64 and came down to 32 × 32. The reason is arithmetic: counting 25 squares by eye, on a grid of 4,096 cells nine pixels wide, is not a deduction exercise — it is manual labour. And marking the locus of a clue of 25 would mean painting a ring of nearly 200 squares.</p>
+      <p>Three features came out of that:</p>
+      <ul>
+        <li><strong>Rulers</strong> on the edges, with the label spacing computed from the text width in the actual font — not from a fixed number. The row and column under the cursor light up end to end.</li>
+        <li><strong>Guide lines</strong> every 10 squares, drawn even when the fine grid disappears at small sizes.</li>
+        <li><strong>Drag painting</strong>: hold the button and sweep to mark a run of squares.</li>
+      </ul>
+      <p>At 32 × 32 a square is 18 pixels instead of 9, the fine grid comes back and ruler labels appear every 2. The 64 × 64 board stays in the picker, as a challenge.</p>
+    </section>
+
+    <!-- ============================== PART III ============================== -->
+    <div class="parte" id="verificacao">
+      <p class="rotulo">Part III</p>
+      <h2>How it was verified</h2>
+      <p>What was tested, how, and what the testing caught that reading the code would not.</p>
+    </div>
+
+    <section id="testes">
+      <h2 class="titulo"><span class="num">8</span>Testing through the real window</h2>
+      <p>The tests do not call the game's functions directly: they open the window and <strong>inject mouse events</strong> with <code>Input.parse_input_event</code>, converting board coordinates to screen ones. The whole tutorial is played through by clicks, and the counts checked are the ones the <em>game</em> computes.</p>
+      <p>This is not fussiness. In one reported bug, the marking tool "did not work". A test calling the functions would pass — and did. The defect was that the white ring of the cursor was identical to the white ring marking clickable squares, while the message told the player to look for "the ones outlined in white". A test that computes click positions from the same transform it is testing can never detect a mismatch between what is drawn and what receives the click.</p>
+      <div class="dica">
+        <p><strong>Invariants checked exhaustively</strong>, over more than 200 random games, across the four board sizes and both rules: the treasure is never in the eliminated set; it is always among the compatible squares; every compatible square produces exactly the same clues as the treasure; and the excluded set is exactly the complement of the compatible one. No failures.</p>
+      </div>
+      <p>Other figures measured rather than estimated: 8.2 ms per frame at 64 × 64 with 60 forced full redraws; ruler labels checked across 4 board sizes × 4 zoom levels, verifying that the drawing box is wider than the text and that neighbouring labels never touch.</p>
+    </section>
+
+    <section id="publicar">
+      <h2 class="titulo"><span class="num">9</span>Publishing on GitHub Pages</h2>
+      <p>The game on this page is the same executable, exported to WebAssembly. There is a well-known catch: a Godot 4 build <strong>with threads</strong> needs <code>SharedArrayBuffer</code>, which browsers only grant to cross-origin-isolated pages — that is, pages served with the <code>Cross-Origin-Opener-Policy</code> and <code>Cross-Origin-Embedder-Policy</code> headers. GitHub Pages serves static files and <strong>cannot set headers</strong>, so such a build shows a black screen.</p>
+      <p>The way out is to export with <strong>Thread Support turned off</strong>, which uses the <code>web_nothreads</code> template and needs no <code>SharedArrayBuffer</code>:</p>
+      <figure class="codigo"><figcaption><span>exporting without threads</span></figcaption><pre><code>godot --headless --export-release "Web" target/index.html
+
+# in the Web preset: variant/thread_support=false</code></pre></figure>
+      <p>Verified by serving the exported folder with no special headers at all, imitating Pages. The game's console prints:</p>
+      <div class="saida"><span class="rotulo">console</span><pre>Godot Engine v4.8.stable.official - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0) - Compatibility
+Build configuration: Emscripten 6.0.12, single-threaded, no GDExtension support.</pre></div>
+      <p>The cost is real: without threads everything runs on a single thread, and the build weighs about 32 MB. That is why the game on this page is only downloaded once you click <strong>Load the game</strong> — readers don't pay for it.</p>
+    </section>
+
+    <section id="referencias">
+      <h2 class="titulo">References and code</h2>
+      <ul>
+        <li>Built in <strong>Godot 4.8</strong>, in GDScript, with the board drawn by hand in <code>_draw()</code> — no grid nodes, so it can carry 4,096 cells with zoom and panning.</li>
+        <li>Chebyshev (king) metric: the ball of radius <var>r</var> is the square of side 2<var>r</var>+1, which makes each clue's locus drawable with a ruler.</li>
+        <li>Trilateration: locating by distances to known points, with three measurements to resolve the ambiguity. It is the principle behind GPS, and is not to be confused with triangulation, which measures angles.</li>
+        <!-- TODO: add here the reference to Josinalva Estácio Menezes's articles on using the game in class. -->
+      </ul>
+    </section>
+  </article>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="nota-rodape">The figures in this case study were measured with the game's own code: the sweeps by exhaustion over every board position, the timings and counts from the running game window.</p>
+    &copy; <span data-year>2026</span> Marco Mialaret Júnior. Built with plain HTML, CSS &amp; JS.
+  </div>
+</footer>
+
+<script src="../assets/js/script.js"></script>
+<script src="guia.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>

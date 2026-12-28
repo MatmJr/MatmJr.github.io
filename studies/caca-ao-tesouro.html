@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caça ao tesouro — Marco Mialaret Júnior</title>
+<link rel="alternate" hreflang="en" href="caca-ao-tesouro.en.html">
+<link rel="shortcut icon" href="../assets/images/logo.ico" type="image/x-icon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="jogo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a href="../pt.html" class="brand">Marco Mialaret<span class="dot">.</span></a>
+
+    <nav class="nav-links" data-nav-links>
+      <a href="../pt.html#about">Sobre</a>
+      <a href="../pt.html#resume">Currículo</a>
+      <a href="../pt.html#publications">Publicações</a>
+      <a href="../pt.html#projects">Projetos</a>
+      <a href="../pt.html#studies" class="active">Estudos</a>
+      <a href="../aulas/">Aulas</a>
+      <a href="../pt.html#contact">Contato</a>
+    </nav>
+
+    <div class="topbar-actions">
+      <nav class="lang-switch" aria-label="Idioma">
+        <a href="caca-ao-tesouro.en.html" lang="en" hreflang="en">EN</a>
+        <a href="caca-ao-tesouro.html" lang="pt" aria-current="page">PT</a>
+      </nav>
+      <button class="icon-btn theme-toggle" data-theme-toggle aria-label="Alternar tema de cores">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+      </button>
+      <button class="icon-btn nav-toggle" data-nav-toggle aria-label="Abrir navegação" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<header class="abertura">
+  <div class="envoltorio">
+    <div>
+      <p class="rotulo">Geometria discreta e desenho de aula, em Godot</p>
+      <h1>Caça ao tesouro</h1>
+      <p class="lede">O jogador escava uma casa; o jogo responde a que distância o tesouro está. Com duas ou três respostas dá para cercá-lo — desde que se saiba qual figura cada resposta desenha no tabuleiro.</p>
+      <p>Este caso de estudo acompanha a construção de um jogo que começou com três linhas de regra e virou uma aula de <strong>trilateração</strong> — localizar um ponto pelas distâncias até referências conhecidas, como faz o GPS. O caminho interessante não foi o código: foi descobrir que a primeira regra escolhida atrapalhava a dedução, que duas medidas quase nunca fecham a conta, e que o jogo estava fazendo o raciocínio que deveria ser do aluno.</p>
+      <nav class="indice-rapido" aria-label="Partes do caso de estudo">
+        <a href="#geometria">Parte I · A geometria da dica</a>
+        <a href="#aula">Parte II · O jogo como aula</a>
+        <a href="#verificacao">Parte III · Como foi verificado</a>
+      </nav>
+    </div>
+
+    <div class="demo" aria-labelledby="demo-titulo">
+      <div class="demo-topo">
+        <h2 id="demo-titulo">Jogue aqui</h2>
+        <span class="rotulo">Godot 4.8 · WebAssembly</span>
+      </div>
+      <div class="jogo-caixa" id="jogo-caixa">
+        <button type="button" class="jogo-cartaz" id="jogo-abrir">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8.5l6 3.5-6 3.5z"/></svg>
+          <strong>Carregar o jogo</strong>
+          <span>cerca de 32 MB · roda no navegador, sem instalar nada</span>
+        </button>
+      </div>
+      <p class="dica">Começa pelo tutorial, de 11 passos. Depois: <strong>roda do mouse</strong> dá zoom, <strong>botão direito</strong> arrasta o tabuleiro e a ferramenta <strong>Destacar</strong> pinta casas por arrasto. Feito para teclado e mouse — no celular, a leitura vale mais que o jogo. <a href="goldhunt/" target="_blank" rel="noopener">Abrir em tela cheia</a>.</p>
+    </div>
+  </div>
+</header>
+
+<div class="envoltorio corpo">
+  <nav class="sumario" aria-label="Sumário">
+    <details id="sumario-detalhes" open>
+      <summary class="rotulo">Sumário</summary>
+      <ol>
+        <li><a href="#geometria"><b>Parte I · A geometria da dica</b></a></li>
+        <li><a href="#regra">1. Duas regras, dois mundos</a></li>
+        <li><a href="#quadrado">2. A dica é um quadrado</a></li>
+        <li><a href="#faixas">3. Duas dicas não fecham</a></li>
+        <li><a href="#tres">4. Por que três</a></li>
+      </ol>
+      <ol>
+        <li><a href="#aula"><b>Parte II · O jogo como aula</b></a></li>
+        <li><a href="#quem-deduz">5. Quem deduz é o aluno</a></li>
+        <li><a href="#tutorial">6. Um tutorial por busca exaustiva</a></li>
+        <li><a href="#legibilidade">7. Ler um tabuleiro grande</a></li>
+      </ol>
+      <ol>
+        <li><a href="#verificacao"><b>Parte III · Como foi verificado</b></a></li>
+        <li><a href="#testes">8. Testar pela janela de verdade</a></li>
+        <li><a href="#publicar">9. Publicar no GitHub Pages</a></li>
+      </ol>
+    </details>
+  </nav>
+
+  <article>
+    <!-- ============================== PARTE I ============================== -->
+    <div class="parte" id="geometria">
+      <p class="rotulo">Parte I</p>
+      <h2>A geometria da dica</h2>
+      <p>O que cada resposta do jogo diz sobre onde o tesouro pode estar. Todos os números desta parte foram medidos com o próprio código do jogo, por varredura exaustiva do tabuleiro.</p>
+    </div>
+
+    <section id="regra">
+      <h2 class="titulo"><span class="num">1</span>Duas regras, dois mundos</h2>
+      <p>O tabuleiro é uma grade. O tesouro está numa casa. Quando o jogador escava a casa <var>(x, y)</var>, o jogo precisa transformar duas diferenças — a de colunas e a de linhas — num número só. Há duas escolhas óbvias:</p>
+      <figure class="codigo"><figcaption><span>as duas regras</span></figcaption><pre><code class="py">menor = min(abs(dx), abs(dy))   # distância mínima
+maior = max(abs(dx), abs(dy))   # distância de Chebyshev, ou "do rei"</code></pre></figure>
+      <p>A primeira versão usava a menor. Parece inofensiva, e é a que a frase "a menor distância até o tesouro" sugere. Na prática ela atrapalha: a dica <strong>1</strong> tanto pode significar "uma coluna ao lado" quanto "uma coluna ao lado e quatro linhas acima". O número pequeno dá a sensação de estar perto quando não se está, e a figura que ele desenha no tabuleiro são quatro faixas que correm até a borda.</p>
+      <p>A maior distância não tem esse problema: ela limita as <em>duas</em> diferenças de uma vez. Dica 4 quer dizer que nenhuma das duas passa de 4, e que pelo menos uma vale exatamente 4.</p>
+      <div class="dica">
+        <p><strong>O que a medição mostrou.</strong> Em 300 partidas num tabuleiro 10 × 10, o número médio de casas ainda possíveis depois de cada dica foi:</p>
+        <ul>
+          <li>maior distância: 14,2 → 4,4 → 2,4 → 1,8 → 1,5</li>
+          <li>menor distância: 19,9 → 5,8 → 2,4 → 1,6 → 1,3</li>
+        </ul>
+        <p>Ou seja: as duas regras <em>podam</em> o tabuleiro de forma parecida, e a menor até fecha um pouco mais rápido no fim. A vantagem da maior não está em eliminar mais casas — está na <strong>forma</strong> do que sobra, que é o que um aluno consegue desenhar e cruzar de cabeça. O jogo mantém as duas regras selecionáveis, com a menor servindo de contraexemplo.</p>
+      </div>
+    </section>
+
+    <section id="quadrado">
+      <h2 class="titulo"><span class="num">2</span>A dica é um quadrado</h2>
+      <p>Com a maior distância, o conjunto de casas a distância <var>r</var> de um ponto é exatamente a <strong>borda de um quadrado</strong> de lado 2<var>r</var>+1 centrado nele. É a esfera da métrica de Chebyshev — e, sendo uma figura fechada e reta, é a coisa certa para pedir que alguém desenhe num papel quadriculado.</p>
+      <figure class="codigo"><figcaption><span>dica 2 a partir da casa A: as 16 casas possíveis</span></figcaption><pre><code>      1 2 3 4 5 6 7 8
+   1  . . . # # # # #
+   2  . . . # . . . #
+   3  . . . # . A . #
+   4  . . . # . . . #
+   5  . . . # # # # #
+   6  . . . . . . . .
+   7  . . . . . . . .
+   8  . . . . . . . .</code></pre></figure>
+      <p>Com a menor distância, o mesmo conjunto vira quatro retas que atravessam o tabuleiro — informação tão útil quanto a outra, mas que não se fecha em nada que caiba na cabeça. Essa é a diferença que decidiu a regra padrão.</p>
+    </section>
+
+    <section id="faixas">
+      <h2 class="titulo"><span class="num">3</span>Duas dicas não fecham</h2>
+      <p>O passo seguinte parece imediato: duas dicas, dois quadrados, e o tesouro está onde eles se cruzam. Dois quadrados desenhados no plano se cruzam em no máximo oito pontos, então seria de esperar que sobrassem pouquíssimas casas.</p>
+      <p>Só que os lados dos quadrados são <strong>retos e paralelos aos eixos</strong>. Quando duas escavações caem na mesma linha e respondem a mesma distância, os lados de cima dos dois quadrados ficam sobre a mesma reta — e o cruzamento deixa de ser ponto e vira segmento:</p>
+      <figure class="codigo"><figcaption><span>duas dicas na mesma linha, mesma distância: o cruzamento (#) são duas faixas</span></figcaption><pre><code>      1 2 3 4 5 6 7 8
+   1  . . . . . . . .
+   2  a a # # # # b b      <- faixa
+   3  . . b . . a . .
+   4  . . b . . a . .
+   5  . . A . . B . .
+   6  . . b . . a . .
+   7  . . b . . a . .
+   8  a a # # # # b b      <- faixa
+
+   A, B = casas escavadas    a, b = quadrado de cada uma
+   # = casas compatíveis com AS DUAS dicas (8 casas)</code></pre></figure>
+      <div class="dica">
+        <p><strong>Quão comum é isso?</strong> Varri as <strong>124.992</strong> combinações possíveis de (primeira escavação, segunda escavação, posição do tesouro) num tabuleiro 8 × 8. Em <strong>59,5%</strong> delas o cruzamento das duas dicas contém um segmento de três ou mais casas alinhadas. O tamanho isolado mais frequente é duas casas, com 22,6% — mas faixa é o comportamento majoritário, não o azar.</p>
+      </div>
+      <p>Isso tem uma consequência direta no desenho da aula: um exemplo em que duas dicas fecham em duas casas é um exemplo <em>escolhido</em>. Ensinar com ele deixa o aluno com a impressão de que duas medidas bastam.</p>
+    </section>
+
+    <section id="tres">
+      <h2 class="titulo"><span class="num">4</span>Por que três</h2>
+      <p>Quando o que sobra é uma faixa vertical, ela já fixou a coluna e não diz nada sobre a linha. A terceira escavação, então, não é "mais uma": ela precisa vir de um lugar que limite as <em>linhas</em>, isto é, que atravesse a faixa. Escolher onde cavar passa a fazer parte do raciocínio.</p>
+      <p>É de onde vem o nome da técnica: <strong>trilateração</strong> — <em>tri</em>, três; <em>lateração</em>, medida de distâncias. Três distâncias. Duas dão uma faixa; a terceira escolhe o ponto.</p>
+      <div class="dica">
+        <p><strong>Trilateração, não triangulação.</strong> Os dois métodos cercam um ponto por referências, mas medem coisas diferentes: a <em>triangulação</em> clássica mede <strong>ângulos</strong> a partir de pontos conhecidos; a <strong>trilateração</strong> mede <strong>distâncias</strong>. Este jogo só informa distâncias — nunca direções — então é trilateração, com a métrica de Chebyshev no lugar da euclidiana. É também o princípio do GPS, que localiza um receptor pelas distâncias até os satélites.</p>
+      </div>
+    </section>
+
+    <!-- ============================== PARTE II ============================== -->
+    <div class="parte" id="aula">
+      <p class="rotulo">Parte II</p>
+      <h2>O jogo como aula</h2>
+      <p>Três decisões de desenho que mudaram o que o jogo ensina, e por que cada uma foi tomada.</p>
+    </div>
+
+    <section id="quem-deduz">
+      <h2 class="titulo"><span class="num">5</span>Quem deduz é o aluno</h2>
+      <p>A primeira versão das ferramentas tinha um botão que <em>acendia sozinho</em> as casas compatíveis com as dicas. Era bonito, e era o erro central: o jogo fazia a parte que é a aula. O aluno virava espectador de uma dedução que não fez.</p>
+      <p>A versão atual inverte isso. As ferramentas são três:</p>
+      <ul>
+        <li><strong>Escavar</strong> — pede uma dica ao jogo.</li>
+        <li><strong>Destacar possíveis casas</strong> — o aluno pinta, à mão, as casas que <em>ele</em> julga possíveis. Clicando ou arrastando.</li>
+        <li><strong>Apagar</strong> — tira marcas.</li>
+      </ul>
+      <p>E um botão <strong>Conferir</strong>, que compara a marcação do aluno com o que as dicas realmente permitem e devolve três respostas: quantas estão certas, quantas marcou a mais e quantas faltaram. O jogo deixa de dar a resposta e passa a corrigir a tentativa.</p>
+      <p>O que o jogo sabe calcular continua lá, mas atrás de caixas de <strong>apoio desligadas por padrão</strong>: régua de distâncias, casas de cada dica, quadrado da dica, casas compatíveis. São acessibilidade e conferência — não o caminho padrão.</p>
+    </section>
+
+    <section id="tutorial">
+      <h2 class="titulo"><span class="num">6</span>Um tutorial por busca exaustiva</h2>
+      <p>O tutorial tem 11 passos num tabuleiro 8 × 8 com tesouro fixo. A configuração não foi escolhida à mão: foi procurada por varredura de todas as posições, com três exigências de aula.</p>
+      <ol>
+        <li>O quadrado da <strong>primeira</strong> dica cabe inteiro no tabuleiro — 16 casas, lado 5. Num canto, o quadrado sai cortado pela borda e vira um "L", o que contradiz a frase "é a borda de um quadrado" justamente no passo em que ela é dita.</li>
+        <li>Duas dicas deixam uma <strong>faixa</strong> de 5 casas, não um punhado de casas soltas — o caso comum da seção 3, e não o caso bonito.</li>
+        <li>Só a <strong>terceira</strong> dica fecha em uma única casa.</li>
+      </ol>
+      <figure class="codigo"><figcaption><span>o roteiro: 16 casas → 5 numa faixa → 1</span></figcaption><pre><code>      1 2 3 4 5 6 7 8        A = 1ª escavação, responde 2
+   1  . . . # # # # #        B = 2ª escavação, responde 3
+   2  B . . T . . . #        C = 3ª escavação, responde 5
+   3  . . . # . A . #        T = tesouro
+   4  . . . # . . . #        # = possíveis depois da 1ª dica
+   5  . . . # # # # #
+   6  . . . . . . . .        depois de A      : 16 casas
+   7  C . . . . . . .        depois de A e B  :  5 casas (coluna 4)
+   8  . . . . . . . .        depois de A, B, C:  1 casa</code></pre></figure>
+      <p>Nos passos de ação, a caixa de texto sai de cima do tabuleiro e vai para um painel ao lado: qualquer casa coberta é uma casa que o aluno pode precisar marcar. Nos passos de leitura ela volta ao centro, sobre o tabuleiro escurecido, onde não há nada para clicar atrás dela.</p>
+      <p>No último passo o jogo <em>não</em> aponta a casa. Depois da terceira dica, descobrir qual é e escavar é o fecho do exercício.</p>
+    </section>
+
+    <section id="legibilidade">
+      <h2 class="titulo"><span class="num">7</span>Ler um tabuleiro grande</h2>
+      <p>O tabuleiro final começou com 64 × 64 e foi reduzido para 32 × 32. O motivo é aritmético: contar 25 casas a olho, numa grade de 4.096 células com 9 pixels cada, não é exercício de dedução — é trabalho braçal. E marcar o lugar geométrico de uma dica 25 exigiria pintar um anel de quase 200 casas.</p>
+      <p>Três recursos vieram dessa constatação:</p>
+      <ul>
+        <li><strong>Réguas</strong> nas bordas, com o passo dos números calculado a partir da largura do texto na fonte real — não de um valor fixo. Linha e coluna sob o cursor acendem de ponta a ponta.</li>
+        <li><strong>Linhas-guia</strong> a cada 10 casas, desenhadas mesmo quando a grade fina some de tão pequena.</li>
+        <li><strong>Marcação por arrasto</strong>: segurar o botão e passar por cima pinta em série.</li>
+      </ul>
+      <p>Com 32 × 32 a casa tem 18 pixels em vez de 9, a grade fina reaparece e os números da régua saem de 2 em 2. O 64 × 64 continua no seletor, como desafio.</p>
+    </section>
+
+    <!-- ============================== PARTE III ============================== -->
+    <div class="parte" id="verificacao">
+      <p class="rotulo">Parte III</p>
+      <h2>Como foi verificado</h2>
+      <p>O que foi testado, como, e o que o teste pegou que a leitura do código não pegaria.</p>
+    </div>
+
+    <section id="testes">
+      <h2 class="titulo"><span class="num">8</span>Testar pela janela de verdade</h2>
+      <p>Os testes não chamam as funções do jogo diretamente: eles abrem a janela e <strong>injetam eventos de mouse</strong> com <code>Input.parse_input_event</code>, convertendo coordenadas do tabuleiro para a tela. O tutorial inteiro é percorrido a cliques, e as contagens conferidas são as que o <em>jogo</em> calcula.</p>
+      <p>Isso não é preciosismo. Num dos bugs relatados, a opção de marcar "não funcionava". Um teste que chamasse as funções passaria — e passou. O defeito era que o anel branco do cursor era idêntico ao anel branco que marcava as casas clicáveis, e a mensagem mandava procurar "as de contorno branco". Um teste que calcula a posição do clique a partir da mesma transformação que está testando nunca encontra um descompasso entre o que é desenhado e o que recebe o clique.</p>
+      <div class="dica">
+        <p><strong>Invariantes conferidos por exaustão</strong>, em mais de 200 partidas aleatórias, nos quatro tamanhos de tabuleiro e nas duas regras: o tesouro nunca está no conjunto eliminado; está sempre entre as casas compatíveis; toda casa compatível produz exatamente as mesmas dicas que o tesouro; e o conjunto excluído é exatamente o complemento das compatíveis. Nenhuma falha.</p>
+      </div>
+      <p>Outros números medidos, e não estimados: 8,2 ms por quadro no 64 × 64 com 60 redesenhos completos forçados; rótulos de régua conferidos em 4 tamanhos × 4 níveis de zoom, checando que a caixa de desenho é maior que o texto e que rótulos vizinhos não se tocam.</p>
+    </section>
+
+    <section id="publicar">
+      <h2 class="titulo"><span class="num">9</span>Publicar no GitHub Pages</h2>
+      <p>O jogo nesta página é o mesmo executável, exportado para WebAssembly. Há uma pegadinha conhecida: um build do Godot 4 <strong>com threads</strong> precisa de <code>SharedArrayBuffer</code>, que o navegador só libera em páginas com isolamento de origem, isto é, servidas com os cabeçalhos <code>Cross-Origin-Opener-Policy</code> e <code>Cross-Origin-Embedder-Policy</code>. O GitHub Pages serve arquivos estáticos e <strong>não permite definir cabeçalhos</strong>, então esse build mostra tela preta.</p>
+      <p>A saída é exportar com <strong>Thread Support desligado</strong>, que usa o template <code>web_nothreads</code> e dispensa o <code>SharedArrayBuffer</code>:</p>
+      <figure class="codigo"><figcaption><span>export sem threads</span></figcaption><pre><code>godot --headless --export-release "Web" destino/index.html
+
+# no preset Web: variant/thread_support=false</code></pre></figure>
+      <p>Conferido servindo a pasta exportada sem nenhum cabeçalho especial, imitando o Pages. O console do jogo imprime:</p>
+      <div class="saida"><span class="rotulo">console</span><pre>Godot Engine v4.8.stable.official - https://godotengine.org
+OpenGL API OpenGL ES 3.0 (WebGL 2.0) - Compatibility
+Build configuration: Emscripten 6.0.12, single-threaded, no GDExtension support.</pre></div>
+      <p>O custo é real: sem threads, tudo roda numa linha de execução só, e o build pesa cerca de 32 MB. Por isso o jogo nesta página só é baixado quando se clica em <strong>Carregar o jogo</strong> — quem veio ler não paga por ele.</p>
+    </section>
+
+    <section id="referencias">
+      <h2 class="titulo">Referências e código</h2>
+      <ul>
+        <li>Feito em <strong>Godot 4.8</strong>, em GDScript, com o tabuleiro desenhado à mão em <code>_draw()</code> — sem nós de grade, para aguentar 4.096 células com zoom e arrasto.</li>
+        <li>Métrica de Chebyshev (distância do rei): a bola de raio <var>r</var> é o quadrado de lado 2<var>r</var>+1, o que torna o lugar geométrico de cada dica desenhável a régua e esquadro.</li>
+        <li>Trilateração: localização por distâncias a pontos conhecidos, com três medidas para resolver a ambiguidade. É o princípio do GPS, e não se confunde com a triangulação, que mede ângulos.</li>
+        <!-- TODO: incluir aqui a referência dos artigos de Josinalva Estácio Menezes sobre o uso do jogo em sala. -->
+      </ul>
+    </section>
+  </article>
+</div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="nota-rodape">Os números deste caso de estudo foram medidos com o próprio código do jogo: as varreduras, por exaustão sobre todas as posições do tabuleiro; os tempos e contagens, pela janela do jogo em execução.</p>
+    &copy; <span data-year>2026</span> Marco Mialaret Júnior. Feito com HTML, CSS &amp; JS puros.
+  </div>
+</footer>
+
+<script src="../assets/js/script.js"></script>
+<script src="guia.js"></script>
+<script src="jogo.js"></script>
+</body>
+</html>
